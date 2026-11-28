@@ -326,6 +326,11 @@ def fisher_chain_off(model, n_steps, eps, n_leap, rng):
 
 
 def report(label, chain, acc, dH, grads=None, extra=""):
+    """Day 2's line with mean v added, and the ESS of v per 100k gradients when grads a step is given.
+
+    The ESS keeps 0.9 of the chain (BURN is 0.1) and the cost counts ten
+    leapfrogs a step at `grads` gradients each. Returns IACT(v).
+    """
     v = chain[int(BURN * len(chain)):, -1]
     iact = integrated_act(v)
     line = (f"  {label}  acc {acc:.3f}  div {divergences(dH):5d}  mean v {v.mean():6.2f}  Var(v) {v.var():6.2f}"
@@ -338,7 +343,8 @@ def report(label, chain, acc, dH, grads=None, extra=""):
 
 
 def draw_p_funnel(rng, d, sigma_v):
-    v = sigma_v * rng.standard_normal()
+    """One exact draw from the funnel: v ~ N(0, sigma_v^2), then x_i ~ N(0, e^v) given v, with v last."""
+    v =sigma_v * rng.standard_normal()
     return np.append(math.exp(0.5 * v) * rng.standard_normal(d - 1), v)
 
 
