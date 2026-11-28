@@ -87,6 +87,7 @@ day1.RNG = RNG
 
 
 def log_sum_exp(a: np.ndarray) -> float:
+    """log sum exp(a) with the max taken out first, so the log weights can sit far below zero without underflow."""
     top = a.max()
     return float(top + np.log(np.sum(np.exp(a - top))))
 
@@ -162,6 +163,11 @@ def limit_schedule(path: GeometricPath, rho: float, iters: int = 60) -> np.ndarr
 
 
 def draw(path: GeometricPath, beta: float, n: int) -> np.ndarray:
+    """n exact draws from pi_beta, which is Gaussian on a geometric path between Gaussians, via its Cholesky factor.
+
+    This is the "exact moves" of the limit schedule: smc() redraws the whole
+    cloud from it instead of running a kernel.
+    """
     m, s, _, _ = path.at(beta)
     return m + RNG.standard_normal((n, path.d)) @ np.linalg.cholesky(s).T
 
