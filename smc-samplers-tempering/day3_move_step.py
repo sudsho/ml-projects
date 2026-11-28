@@ -91,6 +91,7 @@ day2.RNG = RNG
 
 
 def log_target(path: GeometricPath, beta: float, x: np.ndarray) -> np.ndarray:
+    """Unnormalised log pi_beta per row of x, from the precision at beta. The constant is dropped, so only differences mean anything."""
     m, _, p, _ = path.at(beta)
     return -0.5 * np.einsum("ni,ij,nj->n", x - m, p, x - m)
 
@@ -145,6 +146,11 @@ def cloud_mala(path: GeometricPath, x: np.ndarray, beta: float, steps: int, h: f
 
 
 def path_mala(path: GeometricPath, x: np.ndarray, beta: float, steps: int):
+    """Day 1's MALA as a kernel with the same return as the cloud ones: the moved cloud and its acceptance rate.
+
+    Its step is set by the path's own largest precision, not by the cloud,
+    which is the difference the other two kernels are measured against.
+    """
     x, accepted = day1.mala(path, x, beta, steps)
     return x, accepted / (steps * len(x))
 
