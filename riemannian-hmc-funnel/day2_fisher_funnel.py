@@ -230,6 +230,12 @@ def divergences(dH, threshold=1000.0):
 
 
 def report(label, chain, acc, dH, old_count=False):
+    """One line per sampler on v and x0 after the first BURN share is dropped; returns IACT(v).
+
+    The neck share is the time spent below NECK, which the prior puts at
+    phi(NECK / 3). With old_count it also prints the mcmc project's count,
+    which counted an infinite dH twice.
+    """
     v = chain[int(BURN * len(chain)):, -1]
     x0 = chain[int(BURN * len(chain)):, 0]
     print(f"  {label}  acc {acc:.3f}  div {divergences(dH):5d}  Var(v) {v.var():6.2f}"
@@ -242,6 +248,7 @@ def report(label, chain, acc, dH, old_count=False):
 
 
 def phi(z):
+    """Standard normal cdf from math.erf, so the neck's prior share needs no scipy."""
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
